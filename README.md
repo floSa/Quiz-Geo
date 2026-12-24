@@ -68,6 +68,8 @@ flowchart LR
 
 ## Démarrage
 
+Sous Windows, double-cliquer sur `start.bat` ; sous Ubuntu ou WSL, lancer `./start.sh`. Le jeu s'ouvre dans le navigateur ; Ctrl+C pour arrêter.
+
 **Prérequis** : Python 3 (pour le serveur de dev fourni) ou n'importe quel
 serveur de fichiers HTTP. Ouvrir le projet en `file://` ne marche **pas** — les
 modules JS et `fetch` exigent http.
