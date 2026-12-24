@@ -26,7 +26,7 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
 
 
 # ThreadingHTTPServer : l'app charge plusieurs fichiers en parallèle, un serveur
-# mono-thread se bloquerait.
-with http.server.ThreadingHTTPServer(("0.0.0.0", PORT), NoCacheHandler) as httpd:
+# mono-thread se bloquerait. 127.0.0.1 : le dossier du projet n'est visible que de ce PC.
+with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), NoCacheHandler) as httpd:
     print(f"Dev (sans cache) -> http://localhost:{PORT}")
     httpd.serve_forever()
