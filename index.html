@@ -10,6 +10,12 @@
   </head>
   <body>
     <div id="app">
+      <header id="topbar">
+        <button id="menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+        <span id="top-title"></span>
+        <span id="top-score"></span>
+      </header>
+      <div id="menu-fond"></div>
       <aside id="sidebar">
         <div id="brand">🌍 Quiz-Trainer</div>
         <nav id="nav"></nav>
@@ -29,14 +35,13 @@
       <main id="main">
         <section id="game" class="view" hidden>
           <div class="ghead">
-            <h1 id="g-title"></h1>
-            <span id="g-sub"></span>
+            <div class="gt"><h1 id="g-title"></h1><span id="g-sub"></span></div>
+            <div id="prompt" class="prompt"></div>
+            <div id="session" class="session"></div>
           </div>
-          <div id="prompt" class="prompt"></div>
-          <div id="stim" class="stim"><div id="map"></div></div>
+          <div id="stim" class="stim"><div id="map"></div><div id="bigq"></div></div>
           <div id="options" class="options"></div>
           <div id="feedback" class="feedback"></div>
-          <div id="session" class="session"></div>
         </section>
 
         <section id="dashboard" class="view" hidden></section>

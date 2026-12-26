@@ -180,7 +180,7 @@ mécaniques** selon le type de jeu. Changer la difficulté relance une manche
 | **QCM pays** (carte, silhouette, drapeaux, capitales, voisins) | `distractors()` : choix des leurres | autres continents (région ≠) | même continent | **voisins frontaliers puis pays les plus proches** (Haversine sur centroïdes ; îles → îles proches) |
 | **QCM drapeaux** (difficile) | `flagOptions()` + `FLAG_CONFUSIONS` | — | — | leurres pris dans un **groupe de drapeaux visuellement proches** (ex. Tchad/Roumanie, pays nordiques) |
 | **QCM géo. physique** (fleuves, mers, déserts, chaînes, sommets) | `listDistractors()` | les plus **éloignés** | aléatoire | les plus **proches** |
-| **Clic libre** (villes monde/FR, monuments, DOM-TOM) | tolérance de clic (`onRawClick`) | **×1,5** | ×1 | **×0,6** |
+| **Clic libre** (villes monde/FR, monuments, DOM-TOM) | tolérance de clic (`onRawClick`) | **×1,5**, les plus connus seulement | ×1 | **×0,6** |
 | **Clic sur polygone** (place le pays, régions, dépts, arrondissements, états US) | `clickZones()` : polygones actifs | 4 zones (éloignées) | 4 zones (proches) | **tout cliquable** (aucune restriction) |
 
 Détails :

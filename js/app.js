@@ -25,6 +25,15 @@ const ADVANCE_KO = 2100; // ms quand c'est raté (le temps de lire la bonne rép
 
 const $ = (id) => document.getElementById(id);
 
+// Sur téléphone, le menu s'ouvre par-dessus le jeu et se referme dès qu'on choisit.
+function menu(open) {
+  document.body.classList.toggle("menu-ouvert", open);
+  $("menu-btn").setAttribute("aria-expanded", String(open));
+}
+$("menu-btn").onclick = () => menu(!document.body.classList.contains("menu-ouvert"));
+$("menu-fond").onclick = () => menu(false);
+$("nav").addEventListener("click", (e) => e.target.closest(".nav-item") && menu(false));
+
 async function init() {
   await data.load();
   mapMod.ensureMap("map");
@@ -126,6 +135,7 @@ function setContext(ctx) {
     if (ctx === "france-regions") mapMod.setLayer(fr.reg);
     else if (ctx === "france-departements") mapMod.setLayer(fr.dep);
     else if (ctx === "paris-arrondissements") mapMod.setLayer(fr.paris);
+    else if (ctx === "paris-plan") mapMod.setLayer(fr.paris, { interactive: false });
     else mapMod.setLayer(fr.dep, { interactive: false }); // villes : fond + clic libre
   }
   mapContext = ctx;
@@ -142,6 +152,8 @@ async function selectGame(key) {
   const g = games.GAMES.find((x) => x.key === key);
   $("g-title").textContent = g.title;
   $("g-sub").textContent = g.sub || "";
+  $("top-title").textContent = g.title;
+  $("bigq").innerHTML = "";
   // on vide l'écran précédent tout de suite (sinon il reste affiché pendant
   // le chargement des données France → impression de blocage)
   $("options").innerHTML = "";
@@ -182,15 +194,19 @@ function newRound() {
 function renderStimulus(q) {
   const stim = $("stim");
   const map = $("map");
-  $("prompt").innerHTML = q.ask || (q.stimulus.kind === "text" ? q.stimulus.value : "");
 
   const useMap = q.stimulus.kind === "map" || q.stimulus.kind === "river" || q.stimulus.kind === "region" || q.stimulus.kind === "shape" || q.stimulus.kind === "peak" || q.interaction === "mapclick" || q.interaction === "rawclick";
   map.style.display = useMap ? "block" : "none";
 
   // mode d'affichage du stimulus → comportement de la zone (.stim) en hauteur
-  const mode = useMap ? "mode-map" : q.stimulus.kind === "flag" ? "mode-flag" : "mode-text";
+  const mode = useMap ? "mode-map" : q.stimulus.kind === "flag" ? "mode-flag" : q.optionKind === "flag" ? "mode-pick" : "mode-text";
+  const ask = q.ask || (q.stimulus.kind === "text" ? q.stimulus.value : "");
+  // sans carte ni drapeau, l'énoncé EST la question : il passe en grand au centre
+  $("prompt").innerHTML = mode === "mode-text" ? "" : ask;
+  $("bigq").innerHTML = mode === "mode-text" ? ask : "";
   const gameEl = $("game");
-  gameEl.classList.remove("mode-map", "mode-flag", "mode-text");
+  gameEl.classList.remove("mode-map", "mode-flag", "mode-text", "mode-pick");
+  gameEl.classList.toggle("sans-choix", q.interaction !== "options");
   gameEl.classList.add(mode);
 
   let flag = $("flag-stim");
@@ -201,9 +217,8 @@ function renderStimulus(q) {
       flag.className = "flag-stim";
       stim.appendChild(flag);
     }
-    // w640 + w1280 (écrans denses) : le 320 était pixelisé à ~860 px de large
-    flag.src = data.flagUrl(q.stimulus.value.iso2, 640);
-    flag.srcset = `${data.flagUrl(q.stimulus.value.iso2, 640)} 1x, ${data.flagUrl(q.stimulus.value.iso2, 1280)} 2x`;
+    // le drapeau remplit l'écran : grande image, plus légère sur téléphone
+    flag.src = data.flagUrl(q.stimulus.value.iso2, window.innerWidth > 900 ? 1280 : 640);
     flag.style.display = "block";
   } else if (flag) {
     flag.style.display = "none";
@@ -256,11 +271,11 @@ function renderOptions(q) {
     if (q.optionKind === "flag") {
       b.className = "opt-flag";
       const img = document.createElement("img");
-      img.src = data.flagUrl(o.country.iso2, 320);
+      img.src = data.flagUrl(o.country.iso2, 640);
       b.appendChild(img);
     } else if (q.optionFlags && o.country) {
       b.className = "opt";
-      b.innerHTML = `<img class="opt-flag-mini" src="${data.flagUrl(o.country.iso2, 40)}" alt=""> ${o.label}`;
+      b.innerHTML = `<img class="opt-flag-mini" src="${data.flagUrl(o.country.iso2, 80)}" alt=""> ${o.label}`;
     } else {
       b.className = "opt";
       b.textContent = o.label;
@@ -271,9 +286,16 @@ function renderOptions(q) {
 }
 
 // --------------------------------------------------------------------------- //
-function onFeatureClick(id) {
+function zoomed(latlng, km) {
+  if (!mapMod.zoomFirst(latlng, km)) return false;
+  $("feedback").innerHTML = `<div class="fb-sub">🔍 Touche encore une fois pour répondre.</div>`;
+  return true;
+}
+
+function onFeatureClick(id, latlng) {
   if (answered || !currentQ || currentQ.interaction !== "mapclick") return;
   if (currentQ.zones && !currentQ.zones.includes(id)) return; // hors zones candidates
+  if (!currentQ.zones && mapContext === "world" && zoomed(latlng, 600)) return;
   answer(id);
 }
 
@@ -283,17 +305,19 @@ function onRawClick(latlng) {
   const d = haversine(latlng, c);
   // la difficulté module la tolérance de clic (facile plus permissif)
   const tol = { facile: 1.5, normal: 1, difficile: 0.6 }[settings.difficulty()] || 1;
-  const correct = d <= (currentQ.threshold || games.CITY_THRESHOLD_KM) * tol;
+  const limit = (currentQ.threshold || games.CITY_THRESHOLD_KM) * tol;
+  if (zoomed(latlng, limit)) return;
+  const correct = d <= limit;
   grade(correct);
   mapMod.addMarker(c.lat, c.lng, "#2e7d32");
   if (correct) {
-    mapMod.panTo(c.lat, c.lng, 6);
+    mapMod.panTo(c.lat, c.lng, currentQ.zoom || 6);
   } else {
     // montrer le clic ET la ville cherchée ensemble, même si on était zoomé loin
     mapMod.addMarker(latlng.lat, latlng.lng, "#e8453c");
-    mapMod.fitPoints([{ lat: c.lat, lng: c.lng }, latlng]);
+    mapMod.fitPoints([{ lat: c.lat, lng: c.lng }, latlng], currentQ.zoom || 7);
   }
-  currentQ.explain = `${c.name} — ton clic était à ${Math.round(d)} km`;
+  currentQ.explain = `${c.name} — ton clic était à ${d < 10 ? d.toFixed(1).replace(".", ",") : Math.round(d)} km`;
   showFeedback(correct);
 }
 
@@ -370,8 +394,9 @@ function showFeedback(correct) {
 
 function renderSession() {
   const s = sessionOf();
+  $("top-score").textContent = s.asked ? `✅ ${s.ok}/${s.asked}${s.streak >= 3 ? ` · 🔥 ${s.streak}` : ""}` : "";
   if (!s.asked) { $("session").textContent = ""; return; }
-  let txt = `Session : ${s.ok}/${s.asked} bonnes réponses`;
+  let txt = `${s.ok}/${s.asked} bonnes réponses`;
   if (s.streak >= 3) txt += ` · 🔥 série : ${s.streak}`;
   if (s.best >= 5) txt += ` · record : ${s.best}`;
   $("session").textContent = txt;
@@ -393,6 +418,8 @@ async function selectLearn() {
   $("game").hidden = true;
   $("dashboard").hidden = true;
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+  $("top-title").textContent = "📚 Apprendre";
+  $("top-score").textContent = "";
   const lrn = $("learn");
   lrn.hidden = false;
   lrn.innerHTML = `<h1>📚 Apprendre</h1><p class="muted">⏳ Chargement des données…</p>`;
@@ -405,6 +432,9 @@ async function selectLearn() {
 }
 
 function selectDashboard() {
+  clearTimeout(advanceTimer);
+  $("top-title").textContent = "📊 Tableau de bord";
+  $("top-score").textContent = "";
   $("game").hidden = true;
   $("learn").hidden = true;
   $("dashboard").hidden = false;
@@ -414,7 +444,8 @@ function selectDashboard() {
   const now = Date.now() / 1000;
 
   const all = [];
-  cs.forEach((c) => skills.forEach((s) => all.push(store.getItem(state, s, c.iso3).m || 0)));
+  const mastery = (c) => skills.filter((s) => games.hasSkill(s, c)).map((s) => store.getItem(state, s, c.iso3).m || 0);
+  cs.forEach((c) => all.push(...mastery(c)));
   const total = all.length;
   const overall = total ? all.reduce((a, b) => a + b, 0) / total : 0;
   const learned = all.filter((m) => m >= 0.8).length;
@@ -431,15 +462,21 @@ function selectDashboard() {
     `<div class="row"><span>${label}</span><b>${Math.round(frac * 100)} %</b></div>
      <div class="track"><div class="fill" style="width:${Math.round(frac * 100)}%"></div></div>`;
 
-  const skillBars = skills.map((s) => bar(games.SKILLS[s], mean(cs.map((c) => store.getItem(state, s, c.iso3).m || 0)))).join("");
+  const skillBars = skills.map((s) => bar(games.SKILLS[s], mean(cs.filter((c) => games.hasSkill(s, c)).map((c) => store.getItem(state, s, c.iso3).m || 0)))).join("");
   const regionBars = data.regions().map((r) => {
     const rc = data.countriesIn([r]);
-    return bar(r, mean(rc.flatMap((c) => skills.map((s) => store.getItem(state, s, c.iso3).m || 0))));
+    return bar(r, mean(rc.flatMap(mastery)));
   }).join("");
 
+  // les villes retirées du jeu ne comptent plus
+  const asked = {
+    world_city: new Set(data.citiesWorld().map((c) => `${c.name} (${c.country})`)),
+    fr_city: data.france() && new Set(data.france().cities.map((c) => c.name)),
+  };
+  const keysOf = (skill) =>
+    Object.keys(state.items).filter((k) => k.startsWith(skill + ":") && (!asked[skill] || asked[skill].has(k.slice(skill.length + 1))));
   const itemsSum = (skill) =>
-    Object.keys(state.items)
-      .filter((k) => k.startsWith(skill + ":"))
+    keysOf(skill)
       .reduce((a, k) => a + (state.items[k].m || 0), 0);
   const placeBars = (sk, tot) =>
     Object.keys(sk).map((s) => bar(sk[s], tot[s] ? itemsSum(s) / tot[s] : 0)).join("");
@@ -469,8 +506,7 @@ function selectDashboard() {
   const allSkills = { ...games.SKILLS, ...games.WORLD_SKILLS, ...games.FR_SKILLS, ...games.US_SKILLS };
   const detail = Object.keys(allSkills).map((skill) => {
     const prefix = skill + ":";
-    const rows = Object.keys(state.items)
-      .filter((k) => k.startsWith(prefix))
+    const rows = keysOf(skill)
       .map((k) => ({ label: itemLabel(skill, k.slice(prefix.length)), m: state.items[k].m || 0 }))
       .sort((a, b) => a.m - b.m);
     if (!rows.length) return "";
@@ -484,7 +520,7 @@ function selectDashboard() {
 
   // maîtrise moyenne par pays (toutes compétences monde) pour la carte
   const masteryById = {};
-  cs.forEach((c) => (masteryById[c.iso3] = mean(skills.map((s) => store.getItem(state, s, c.iso3).m || 0))));
+  cs.forEach((c) => (masteryById[c.iso3] = mean(mastery(c))));
 
   $("dashboard").innerHTML = `
     <h1>📊 Tableau de bord</h1>

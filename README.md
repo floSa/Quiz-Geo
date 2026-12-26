@@ -96,7 +96,7 @@ python scripts/serve.py        # serveur de dev statique sans cache, port 8531
 | Capitales | pays → capitale |
 | Capitale → pays | capitale → pays |
 | Voisins | trouve un pays frontalier |
-| Grandes villes du monde | place la ville (1 à 10 par pays selon sa taille) sur la carte |
+| Grandes villes du monde | place la ville : toutes les capitales et les villes connues (556) |
 | Fleuves | fleuve surligné en rouge → son nom (33 grands fleuves) |
 | Mers & océans | zone surlignée → son nom (30 mers/océans) |
 | Déserts | désert surligné → son nom (17 grands déserts) |
@@ -104,15 +104,22 @@ python scripts/serve.py        # serveur de dev statique sans cache, port 8531
 | Sommets du monde | triangle rouge sur le sommet → son nom (24 pics célèbres) |
 | Régions de France | place la région sur la carte |
 | Départements | place le département sur la carte |
-| Villes de France | place la ville > 50 000 hab. (clic, tolérance 35 km) |
-| Monuments de France | place le monument (~100 célèbres) sur la carte (clic, tolérance 15 km) |
+| Villes de France | place la ville : préfectures et villes > 50 000 hab., sans les banlieues (clic, tolérance 35 km) |
+| Monuments de France | place le monument (hors Paris) sur la carte (clic, tolérance 15 km) |
+| Monuments de Paris | place le monument sur le plan de Paris (clic, tolérance 1 km) |
 | Arrondissements de Paris | place l'arrondissement (1er → 20e) sur le plan |
 | DOM-TOM | place le territoire d'outre-mer sur le globe (clic, tolérance 600 km) |
-| États américains | place l'état sur la carte (48 contigus, noms FR) |
+| États américains | place l'état sur la carte (50 états, Alaska et Hawaï en encart, noms FR) |
 
 Filtre les **régions** (du monde) à réviser dans la barre latérale (les jeux de
 carte se cadrent alors sur la zone choisie). Les jeux France portent sur la
-France métropolitaine, le jeu États-Unis sur les 48 états contigus.
+France métropolitaine, le jeu États-Unis sur les 50 états.
+
+## Écran
+
+Sur PC, la carte ou le drapeau prend toute la place. Sur téléphone, le menu
+s'ouvre avec ☰ et le jeu tient dans l'écran sans défiler. Au doigt, sur une carte
+vue de trop loin, le premier appui zoome et le deuxième répond.
 
 ## Difficulté
 
@@ -126,7 +133,8 @@ Un sélecteur **global** (barre latérale) : Facile / Normal / Difficile.
   nordiques…).
 - **QCM géographie physique** (fleuves, mers, déserts, chaînes, sommets) :
   distracteurs les plus éloignés (facile) ou les plus proches (difficile).
-- **Jeux au clic libre** (villes, monuments, DOM-TOM) : tolérance ×1,5 / ×1 / ×0,6.
+- **Jeux au clic libre** (villes, monuments, DOM-TOM) : tolérance ×1,5 / ×1 / ×0,6 ;
+  en facile, seulement les villes et monuments les plus connus.
 - **Jeux clic-sur-carte** (place le pays, régions, départements, arrondissements,
   états US) : en facile/normal seuls **4 polygones candidats** restent actifs
   (éloignés/proches), en difficile tout est cliquable.
@@ -168,12 +176,12 @@ donc pas de rechargement par ligne. Les **monuments** ont en plus une **photo**.
 - France : régions/départements [france-geojson](https://github.com/gregoiredavid/france-geojson)
   + villes [GeoNames](https://www.geonames.org/).  → `python scripts/build_france.py`
 - États-Unis : [PublicaMundi/MappingAPI](https://github.com/PublicaMundi/MappingAPI)
-  (us-states), 48 états contigus, noms FR.  → `python scripts/build_usa.py`
+  (us-states), 50 états, noms FR.  → `python scripts/build_usa.py`
 - Arrondissements de Paris : [opendata.paris.fr](https://opendata.paris.fr) (ODbL).
   → `python scripts/build_paris.py`
 - DOM-TOM : liste curatée (5 DROM + collectivités).  → `python scripts/build_domtom.py`
-- Grandes villes du monde : [GeoNames](https://www.geonames.org/) (villes +
-  `countryInfo` pour la population), 1 à 10 villes/pays.  → `python scripts/build_cities_world.py`
+- Grandes villes du monde : [GeoNames](https://www.geonames.org/) pour les
+  coordonnées ; choix des villes dans `scripts/villes_monde.txt`.  → `python scripts/build_cities_world.py`
 - Monuments de France : [Wikidata](https://www.wikidata.org) (SPARQL), ~100
   monuments triés par notoriété.  → `python scripts/build_monuments.py`
 - Fleuves : [Natural Earth 50m](https://www.naturalearthdata.com/) rivers, 33
@@ -195,7 +203,7 @@ libres variées, voir chaque fichier sur Commons) ; merci aux contributeurs.
 ## Tests
 
 ```bash
-node tests/run.mjs    # ou : npm test
+npm test    # run.mjs (moteur srs.js) + run_data.mjs (contrôle des données)
 ```
 
 Harnais sans dépendance pour le moteur de maîtrise `srs.js` (logique pure).
@@ -221,7 +229,7 @@ quiz-trainer/
 │   ├── usa/          states.geojson
 │   └── thumbs/       miniatures SVG (pays, arrondissements)
 ├── scripts/          build_*.py (génération de données) + serve.py (dev)
-├── tests/run.mjs     harnais du moteur srs.js
+├── tests/            run.mjs (moteur srs.js), run_data.mjs (données)
 └── docs/             CADRAGE.md, ARCHITECTURE.md
 ```
 

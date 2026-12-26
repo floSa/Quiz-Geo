@@ -21,7 +21,7 @@ export function ensureMap(containerId) {
     zoomControl: true,
     attributionControl: false,
     worldCopyJump: true,
-    minZoom: 1,
+    minZoom: 0, // au-dessus, le monde entier ne tient pas dans un téléphone
     maxZoom: 14, // assez profond pour le plan de Paris (sans tuiles → pur vectoriel)
     // zoom fractionnaire : sinon fitBounds arrondit le zoom à l'entier inférieur
     // et la carte ne remplit que ~50 % du cadre (jusqu'à 2× de vide).
@@ -29,6 +29,13 @@ export function ensureMap(containerId) {
     zoomDelta: 0.5,
   });
   map.setView([25, 10], 2);
+  // écran tourné ou fenêtre redimensionnée : on recadre (mais pas quand seule la
+  // barre d'adresse du téléphone bouge, on perdrait le zoom en cours)
+  let width = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (_view && window.innerWidth !== width) applyView(_view);
+    width = window.innerWidth;
+  });
   map.on("click", (e) => mapClick && mapClick(e.latlng));
   return map;
 }
@@ -43,7 +50,7 @@ export function setLayer(geojson, { interactive = true } = {}) {
     style: () => BASE,
     onEachFeature: (f, l) => {
       byId[f.id] = l;
-      if (interactive) l.on("click", () => featureClick && featureClick(f.id));
+      if (interactive) l.on("click", (e) => featureClick && featureClick(f.id, e.latlng));
     },
   }).addTo(map);
   return layer;
@@ -123,13 +130,13 @@ export function focusIds(idList) {
     applyView(() => {
       let b = inSet[0].getBounds();
       inSet.slice(1).forEach((l) => (b = b.extend(l.getBounds())));
-      map.fitBounds(b, { padding: [14, 14] });
+      map.fitBounds(b, { padding: [14, 14], animate: false });
     });
   }
 }
 
 export function fitAll() {
-  if (layer) applyView(() => map.fitBounds(layer.getBounds(), { padding: [14, 14] }));
+  if (layer) applyView(() => map.fitBounds(layer.getBounds(), { padding: [14, 14], animate: false }));
 }
 
 export function markResult(correctId, clickedId, wasCorrect) {
@@ -191,6 +198,17 @@ export function addMarker(lat, lng, color) {
   markers.push(m);
   return m;
 }
+// Au doigt, sur une carte vue de trop loin, on ne peut pas viser : le premier
+// appui zoome à cet endroit (renvoie true), le suivant répond.
+export function zoomFirst(latlng, km) {
+  if (!window.matchMedia("(pointer: coarse)").matches) return false;
+  const kmPerPxAt0 = (40075 * Math.cos((latlng.lat * Math.PI) / 180)) / 256;
+  const zoom = Math.log2((9 * kmPerPxAt0) / km); // cible d'au moins 9 px autour du point
+  if (map.getZoom() >= zoom) return false;
+  map.setView(latlng, zoom + 0.6);
+  return true;
+}
+
 export function clearMarkers() {
   markers.forEach((m) => m.remove());
   markers = [];
