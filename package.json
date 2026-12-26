@@ -5,7 +5,7 @@
   "type": "module",
   "description": "App web de quiz géo (répétition espacée). HTML/CSS/JS statique.",
   "scripts": {
-    "test": "node tests/run.mjs",
+    "test": "node tests/run.mjs && node tests/run_data.mjs",
     "serve": "python scripts/serve.py"
   }
 }

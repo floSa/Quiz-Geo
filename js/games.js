@@ -18,6 +18,9 @@ export const SKILLS = {
 };
 
 // --- petits utilitaires aléatoires ---------------------------------------- //
+// Niveau facile : seulement les plus connus (le début de la liste).
+const easyFirst = (items, n) => (settings.difficulty() === "facile" ? items.slice(0, n) : items);
+
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -256,8 +259,18 @@ export function buildPickFlag(cands, state, recent, country) {
   });
 }
 
+// Une connaissance a-t-elle un sens pour ce pays ? Pas de voisins pour une île ;
+// pas de capitale à trouver quand elle porte le nom du pays (Monaco, Panama…).
+export function hasSkill(skill, c) {
+  if (skill === "capital") return c.capital !== c.name;
+  if (skill === "neighbors") return data.neighbors(c).length > 0;
+  return true;
+}
+const withCapital = (cands) => cands.filter((c) => hasSkill("capital", c));
+
 // --- capital --------------------------------------------------------------- //
-export function buildCapital(cands, state, recent, country) {
+export function buildCapital(all, state, recent, country) {
+  const cands = withCapital(all);
   const c = country || pickCountry(cands, state, "capital", recent);
   return q({
     skill: "capital",
@@ -270,7 +283,8 @@ export function buildCapital(cands, state, recent, country) {
   });
 }
 
-export function buildCapitalToCountry(cands, state, recent, country) {
+export function buildCapitalToCountry(all, state, recent, country) {
+  const cands = withCapital(all);
   const c = country || pickCountry(cands, state, "capital", recent);
   return q({
     skill: "capital",
@@ -328,6 +342,7 @@ export function buildSmart(cands, state, recent) {
     for (const c of cands) {
       if (skipRecent && rec.has(c.iso3)) continue;
       for (const skill of Object.keys(CANON)) {
+        if (!hasSkill(skill, c)) continue;
         if (skill === "neighbors" && !data.neighbors(c).some((n) => candIso.has(n.iso3)))
           continue;
         pool.push({ w: srs.weight(store.getItem(state, skill, c.iso3)), skill, c });
@@ -350,10 +365,12 @@ export const FR_SKILLS = {
   fr_domtom: "DOM-TOM",
   fr_monument: "Monuments de France",
 };
-export const FR_TOTALS = { fr_region: 13, fr_dept: 96, fr_city: 122, fr_arr: 20, fr_domtom: 10, fr_monument: 100 }; // fr_city = nb dans cities.json (sans arrondissements)
+export const FR_TOTALS = { fr_region: 13, fr_dept: 96, fr_city: 109, fr_arr: 20, fr_domtom: 10, fr_monument: 100 }; // vérifiés par tests/run.mjs
 export const CITY_THRESHOLD_KM = 35; // tolérance de clic pour « place la ville »
 export const DOMTOM_THRESHOLD_KM = 600; // large : on veut situer le territoire sur le globe
 export const MONUMENT_THRESHOLD_KM = 15; // monuments : clic plus précis sur la carte FR
+export const PARIS_THRESHOLD_KM = 1; // monuments de Paris, sur le plan de Paris
+export const inParis = (m) => m.lat > 48.815 && m.lat < 48.905 && m.lng > 2.22 && m.lng < 2.42;
 
 function pickWeighted(items, idOf, state, skill, recent) {
   const rec = new Set(recent);
@@ -391,7 +408,7 @@ export const buildFrDept = buildFrAdmin(() => data.france().dep.features, "fr_de
 export const buildFrArr = buildFrAdmin(() => data.france().paris.features, "fr_arr");
 
 export function buildFrCity(cands, state, recent) {
-  const c = pickWeighted(data.france().cities, (x) => x.name, state, "fr_city", recent);
+  const c = pickWeighted(easyFirst(data.france().cities, 35), (x) => x.name, state, "fr_city", recent);
   return q({
     skill: "fr_city",
     item: c.name,
@@ -403,9 +420,14 @@ export function buildFrCity(cands, state, recent) {
   });
 }
 
-// Monuments : placer le monument sur la carte de France (clic libre).
-export function buildFrMonument(cands, state, recent) {
-  const m = pickWeighted(data.france().monuments, (x) => x.name, state, "fr_monument", recent);
+// Monuments : clic libre, sur la carte de France ou, pour ceux de Paris, sur le
+// plan de Paris (sur la carte de France, un clic sur Paris les validait tous).
+export const buildFrMonument = (cands, state, recent) => buildMonument(false, state, recent);
+export const buildParisMonument = (cands, state, recent) => buildMonument(true, state, recent);
+
+function buildMonument(paris, state, recent) {
+  const all = data.france().monuments.filter((x) => inParis(x) === paris);
+  const m = pickWeighted(easyFirst(all, 20), (x) => x.name, state, "fr_monument", recent);
   return q({
     skill: "fr_monument",
     item: m.name,
@@ -414,7 +436,8 @@ export function buildFrMonument(cands, state, recent) {
     stimulus: { kind: "text", value: `Place ce monument : <b>${m.name}</b>` },
     interaction: "rawclick",
     city: m,
-    threshold: MONUMENT_THRESHOLD_KM,
+    threshold: paris ? PARIS_THRESHOLD_KM : MONUMENT_THRESHOLD_KM,
+    zoom: paris ? 14 : undefined,
   });
 }
 
@@ -442,7 +465,7 @@ export const WORLD_SKILLS = {
   range: "Chaînes de montagnes",
   peak: "Sommets",
 };
-export const WORLD_TOTAL = { world_city: 616, river: 33, sea: 30, desert: 17, range: 26, peak: 24 };
+export const WORLD_TOTAL = { world_city: 556, river: 33, sea: 30, desert: 17, range: 26, peak: 24 };
 export const WORLD_CITY_THRESHOLD_KM = 150; // clic libre sur la carte du monde
 
 // Centroïde (centre de bbox) d'un item { geometry } ou { lat, lng }, mémoïsé.
@@ -543,14 +566,16 @@ function ambiguousCities() {
   if (!_ambiguousCities) {
     const n = {};
     for (const c of data.citiesWorld()) n[c.name] = (n[c.name] || 0) + 1;
-    _ambiguousCities = new Set(Object.keys(n).filter((k) => n[k] > 1));
+    // … et les villes qui ont une homonyme en France, ou un nom de pays / prénom
+    _ambiguousCities = new Set([...Object.keys(n).filter((k) => n[k] > 1), "Valence", "Brest", "Saint-Louis", "Grenade", "Saint-Georges", "Victoria"]);
   }
   return _ambiguousCities;
 }
 
 export function buildWorldCity(cands, state, recent) {
   const idOf = (x) => `${x.name} (${x.country})`;
-  const c = pickWeighted(data.citiesWorld(), idOf, state, "world_city", recent);
+  const easy = settings.difficulty() === "facile";
+  const c = pickWeighted(data.citiesWorld().filter((x) => !easy || x.easy), idOf, state, "world_city", recent);
   // On ne révèle PAS le pays (sinon trop facile), sauf si le nom est ambigu
   // (plusieurs villes du même nom dans des pays différents).
   const hint = ambiguousCities().has(c.name)
@@ -570,7 +595,7 @@ export function buildWorldCity(cands, state, recent) {
 
 // --- États-Unis ------------------------------------------------------------ //
 export const US_SKILLS = { us_state: "États américains" };
-export const US_TOTAL = { us_state: 48 };
+export const US_TOTAL = { us_state: 50 };
 
 export function buildUsState(cands, state, recent) {
   const all = data.usa().features;
@@ -602,12 +627,13 @@ export const GAMES = [
   { key: "sea", title: "🌊 Mers & océans", sub: "La zone surlignée → son nom", build: buildSea, context: "world", needs: ["seas"] },
   { key: "desert", title: "🏜️ Déserts", sub: "Le désert surligné → son nom", build: buildDesert, context: "world", needs: ["deserts"] },
   { key: "range", title: "⛰️ Chaînes de montagnes", sub: "La chaîne surlignée → son nom", build: buildRange, context: "world", needs: ["ranges"] },
-  { key: "peak", title: "🏔️ Sommets du monde", sub: "Place le sommet sur la carte", build: buildPeak, context: "world", needs: ["peaks"] },
+  { key: "peak", title: "🏔️ Sommets du monde", sub: "Le sommet marqué → son nom", build: buildPeak, context: "world", needs: ["peaks"] },
   { key: "fr_region", title: "🇫🇷 Régions de France", sub: "Place la région sur la carte", build: buildFrRegion, context: "france-regions" },
   { key: "fr_dept", title: "🇫🇷 Départements", sub: "Place le département", build: buildFrDept, context: "france-departements" },
-  { key: "fr_city", title: "🇫🇷 Villes de France", sub: "Place la ville (> 50 000 hab.)", build: buildFrCity, context: "france-cities" },
-  { key: "fr_monument", title: "🏛️ Monuments de France", sub: "Place le monument sur la carte", build: buildFrMonument, context: "france-cities" },
+  { key: "fr_city", title: "🇫🇷 Villes de France", sub: "Préfectures et grandes villes", build: buildFrCity, context: "france-cities" },
+  { key: "fr_monument", title: "🏛️ Monuments de France", sub: "Hors de Paris, sur la carte", build: buildFrMonument, context: "france-cities" },
+  { key: "fr_monument_paris", title: "🗼 Monuments de Paris", sub: "Sur le plan de Paris", build: buildParisMonument, context: "paris-plan" },
   { key: "fr_arr", title: "🇫🇷 Arrondissements de Paris", sub: "Place l'arrondissement sur le plan", build: buildFrArr, context: "paris-arrondissements" },
   { key: "fr_domtom", title: "🌴 DOM-TOM", sub: "Place le territoire sur le globe", build: buildFrDomtom, context: "world" },
-  { key: "us_state", title: "🇺🇸 États américains", sub: "Place l'état sur la carte", build: buildUsState, context: "usa-states" },
+  { key: "us_state", title: "🇺🇸 États américains", sub: "Alaska et Hawaï en bas à gauche", build: buildUsState, context: "usa-states" },
 ];

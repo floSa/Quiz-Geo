@@ -1,14 +1,11 @@
-"""Génère data/cities_world.json : les grandes villes du monde à placer.
+"""Génère data/cities_world.json : les villes du monde à placer.
 
-Pour chaque pays (parmi nos 194), on garde de 1 à 10 villes connues — plus le
-pays est peuplé/grand, plus il a droit à de villes — en prenant les plus
-peuplées (gage de notoriété).
+La capitale de chaque pays, plus les villes choisies dans villes_monde.txt.
+Les coordonnées viennent de GeoNames (CC-BY). Le script s'arrête si une ville est
+introuvable ou à moins de 40 km d'une autre du même pays (un seul clic
+validerait les deux).
 
-Sources (GeoNames, CC-BY) :
-  - villes      : cities15000.zip  (villes >= 15 000 hab.)
-  - population  : countryInfo.txt
-
-Lancer :  python scripts/build_cities_world.py
+Lancer :  uv run --no-project python scripts/build_cities_world.py
 """
 
 import io
@@ -17,101 +14,61 @@ import os
 import urllib.request
 import zipfile
 
+from villes import km, ascii_, FR
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-COUNTRIES = os.path.normpath(os.path.join(HERE, "..", "data", "countries.json"))
-OUT = os.path.normpath(os.path.join(HERE, "..", "data", "cities_world.json"))
-
-CITIES = "https://download.geonames.org/export/dump/cities15000.zip"
-COUNTRYINFO = "https://download.geonames.org/export/dump/countryInfo.txt"
-
-# Exonymes français des villes les plus connues (GeoNames donne la forme
-# internationale). On n'en couvre que quelques-unes, les plus emblématiques.
-CITY_FR = {
-    "Beijing": "Pékin", "Moscow": "Moscou", "London": "Londres",
-    "Lisbon": "Lisbonne", "Athens": "Athènes", "Cairo": "Le Caire",
-    "Warsaw": "Varsovie", "Vienna": "Vienne", "Geneva": "Genève",
-    "Brussels": "Bruxelles", "Antwerp": "Anvers", "Venice": "Venise",
-    "Seville": "Séville", "Edinburgh": "Édimbourg", "Copenhagen": "Copenhague",
-    "The Hague": "La Haye", "Bucharest": "Bucarest", "Tehran": "Téhéran",
-    "Damascus": "Damas", "Algiers": "Alger", "Beirut": "Beyrouth",
-    "Munich": "Munich", "Cologne": "Cologne", "Florence": "Florence",
-    "Naples": "Naples", "Genoa": "Gênes", "Turin": "Turin",
-    "Saint Petersburg": "Saint-Pétersbourg", "Kolkata": "Calcutta",
-    "Hô Chi Minh City": "Hô-Chi-Minh-Ville", "Ho Chi Minh City": "Hô-Chi-Minh-Ville",
-}
-
-
-def fetch(url):
-    with urllib.request.urlopen(url, timeout=120) as r:
-        return r.read()
-
-
-def n_cities(pop, area):
-    """1..10 villes selon population (principal) et superficie (bonus)."""
-    for thr, n in [(3e6, 1), (8e6, 2), (20e6, 3), (40e6, 4),
-                   (70e6, 5), (100e6, 6), (200e6, 8)]:
-        if pop < thr:
-            base = n
-            break
-    else:
-        base = 10
-    if area > 2_000_000:
-        base += 2
-    elif area > 700_000:
-        base += 1
-    return max(1, min(10, base))
+DATA = os.path.normpath(os.path.join(HERE, "..", "data"))
+OUT = os.path.join(DATA, "cities_world.json")
+CITIES = "https://download.geonames.org/export/dump/cities5000.zip"
 
 
 def main():
-    countries = json.load(open(COUNTRIES, encoding="utf-8"))
-    iso2_to_iso3 = {c["iso2"]: c["iso3"] for c in countries}
-    name_fr = {c["iso3"]: c["name"] for c in countries}
-    area_by = {c["iso3"]: c.get("area", 0) for c in countries}
-
-    # population par iso3 (countryInfo.txt : col0=iso2, col7=population)
-    pop_by = {}
-    for line in fetch(COUNTRYINFO).decode("utf-8").splitlines():
-        if line.startswith("#") or not line.strip():
-            continue
-        f = line.split("\t")
-        if len(f) > 7 and f[0] in iso2_to_iso3 and f[7].isdigit():
-            pop_by[iso2_to_iso3[f[0]]] = int(f[7])
-
-    # villes par iso3 (on écarte les sections PPLX et les noms à chiffre)
-    z = zipfile.ZipFile(io.BytesIO(fetch(CITIES)))
-    by_country = {}
-    for line in z.read("cities15000.txt").decode("utf-8").splitlines():
+    with urllib.request.urlopen(CITIES, timeout=120) as r:
+        rows = zipfile.ZipFile(io.BytesIO(r.read())).read("cities5000.txt").decode().splitlines()
+    by = {}
+    for line in rows:
         c = line.split("\t")
-        iso3 = iso2_to_iso3.get(c[8])
-        if not iso3 or c[7] == "PPLX" or not c[14].isdigit():
-            continue
-        name = CITY_FR.get(c[1], c[1])
-        if any(ch.isdigit() for ch in name):
-            continue
-        by_country.setdefault(iso3, {})
-        cur = by_country[iso3].get(name)
-        pop = int(c[14])
-        if cur is None or pop > cur["pop"]:
-            by_country[iso3][name] = {
-                "name": name,
-                "iso3": iso3,
-                "country": name_fr.get(iso3, iso3),
-                "lat": round(float(c[4]), 4),
-                "lng": round(float(c[5]), 4),
-                "pop": pop,
+        if c[7] != "PPLX":  # quartiers
+            by.setdefault(c[8], []).append(c)
+
+    chosen = {}
+    for line in open(os.path.join(HERE, "villes_monde.txt"), encoding="utf-8"):
+        if ":" in line and not line.startswith("#"):
+            iso, names = line.split(":", 1)
+            chosen[iso] = [n.strip() for n in names.split(",") if n.strip()]
+
+    out, errors = [], []
+    for country in json.load(open(os.path.join(DATA, "countries.json"), encoding="utf-8")):
+        iso, kept = country["iso2"], []
+        for i, entry in enumerate([country["capital"], *chosen.get(iso, [])]):
+            name, _, source = entry.partition("=")
+            source = ascii_(source or FR.get(name, name))
+            hits = [c for c in by.get(iso, []) if source in map(ascii_, (c[1], c[2], *c[3].split(",")))]
+            hits = [c for c in hits if c[7] == "PPLC"] or hits if i == 0 else hits
+            if not hits:
+                errors.append(f"{iso} {name} : introuvable")
+                continue
+            # nom exact d'abord, puis la plus peuplée
+            c = max(hits, key=lambda c: (c[7] == "PPLC" and i == 0, int(c[14] or 0)))
+            city = {
+                "name": name, "iso3": country["iso3"], "country": country["name"],
+                "lat": round(float(c[4]), 4), "lng": round(float(c[5]), 4),
+                "pop": int(c[14] or 0),
             }
+            errors += [f"{iso} {name} trop près de {k['name']}" for k in kept if km(city, k) < 40]
+            kept.append(city)
+        out += kept
+    easy = chosen["FACILES"]
+    errors += [f"facile inconnue : {n}" for n in easy if n not in {c["name"] for c in out}]
+    assert not errors, "\n".join(errors)
 
-    out = []
-    for iso3, cities in by_country.items():
-        n = n_cities(pop_by.get(iso3, 0), area_by.get(iso3, 0))
-        top = sorted(cities.values(), key=lambda x: -x["pop"])[:n]
-        out.extend(top)
+    for c in out:
+        if c["name"] in easy:
+            c["easy"] = 1
     out.sort(key=lambda x: -x["pop"])
-
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(out)} villes ({len(by_country)} pays) -> {OUT} "
-          f"({os.path.getsize(OUT)//1024} Ko)")
+    print(f"{len(out)} villes -> {OUT}")
 
 
 if __name__ == "__main__":

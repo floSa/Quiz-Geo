@@ -51,7 +51,7 @@ def main():
             continue
         seen.add(name)
         out.append({
-            "name": name,
+            "name": name[0].upper() + name[1:],
             "geometry": {"type": f["geometry"]["type"], "coordinates": round_coords(f["geometry"]["coordinates"])},
         })
 

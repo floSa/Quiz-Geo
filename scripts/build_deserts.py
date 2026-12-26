@@ -45,7 +45,7 @@ def main():
         if not name or not any(k.lower() in name.lower() for k in KEEP):
             continue
         out.append({
-            "name": name,
+            "name": name[0].upper() + name[1:],
             "geometry": {"type": f["geometry"]["type"], "coordinates": round_coords(f["geometry"]["coordinates"])},
         })
 

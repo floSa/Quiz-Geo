@@ -1,0 +1,116 @@
+# Villes à placer dans « Grandes villes du monde », en plus de la capitale de
+# chaque pays (ajoutée d'office). Choisies parce qu'on en entend parler, pas
+# d'après leur population. Une ligne par pays : code ISO2 : ville, ville…
+# « Nom affiché=nom GeoNames » quand GeoNames ne connaît pas le nom français.
+
+# Niveau facile : seulement celles-ci (capitales comprises).
+FACILES: Paris, Londres, Rome, Madrid, Berlin, Moscou, Pékin, Tokyo, New York, Washington, Los Angeles, San Francisco, Chicago, Miami, Las Vegas, Mexico, Rio de Janeiro, São Paulo, Brasilia, Buenos Aires, Santiago, Lima, Bogota, Caracas, La Havane, Montréal, Québec, Toronto, Vancouver, Ottawa, Le Caire, Alger, Tunis, Rabat, Casablanca, Marrakech, Dakar, Abidjan, Bamako, Lagos, Nairobi, Kinshasa, Addis-Abeba, Antananarivo, Le Cap, Johannesbourg, Pretoria, Istanbul, Ankara, Athènes, Jérusalem, Beyrouth, Damas, Bagdad, Téhéran, Riyad, La Mecque, Dubaï, Doha, Kaboul, Islamabad, Karachi, New Delhi, Bombay (Mumbai), Calcutta, Katmandou, Bangkok, Hanoï, Hô-Chi-Minh-Ville, Singapour, Jakarta, Manille, Séoul, Pyongyang, Shanghai, Kyoto, Osaka, Hiroshima, Sydney, Melbourne, Canberra, Perth, Wellington, Auckland, Lisbonne, Barcelone, Séville, Marseille, Lyon, Bruxelles, Amsterdam, Genève, Berne, Vienne, Munich, Hambourg, Milan, Venise, Naples, Florence, Prague, Varsovie, Budapest, Bucarest, Kiev, Saint-Pétersbourg, Stockholm, Oslo, Copenhague, Helsinki, Dublin, Édimbourg, Manchester, Reykjavik, Vladivostok
+
+AE: Dubaï
+AF: Kandahar, Hérat, Mazar-e-Charif=Mazār-e Sharīf
+AM: Gyumri
+AO: Benguela, Huambo
+AR: Córdoba, Rosario, Mendoza, Ushuaïa=Ushuaia, Mar del Plata
+AT: Salzbourg, Graz, Innsbruck
+AU: Sydney, Melbourne, Brisbane, Perth, Adélaïde, Darwin, Hobart, Cairns
+BA: Mostar
+BD: Chittagong
+BE: Anvers, Liège, Bruges
+BF: Bobo-Dioulasso
+BG: Varna, Plovdiv
+BI: Bujumbura
+BO: La Paz, Santa Cruz de la Sierra, Potosí
+BR: São Paulo, Rio de Janeiro, Salvador, Belo Horizonte, Fortaleza, Recife, Manaus, Porto Alegre, Curitiba, Belém
+BY: Brest
+CA: Toronto, Montréal, Vancouver, Québec, Calgary, Edmonton, Winnipeg, Halifax
+CD: Lubumbashi, Kisangani, Goma
+CG: Pointe-Noire
+CH: Genève, Zurich, Bâle, Lausanne, Lugano
+CI: Abidjan, Bouaké
+CL: Valparaíso, Concepción, Punta Arenas, Antofagasta
+CM: Douala
+CN: Shanghai, Canton (Guangzhou)=Guangzhou, Wuhan, Chongqing, Xi'an, Harbin, Nankin, Lhassa, Tianjin, Ürümqi, Chengdu
+CO: Medellín, Cali, Carthagène=Cartagena
+CU: Santiago de Cuba
+CZ: Brno, Ostrava
+DE: Munich, Hambourg, Francfort, Cologne, Stuttgart, Dresde, Leipzig, Nuremberg, Hanovre, Brême
+DK: Aarhus, Odense
+DZ: Oran, Constantine, Annaba, Tamanrasset
+EC: Guayaquil
+EG: Alexandrie, Louxor, Assouan, Suez, Port-Saïd
+ES: Barcelone, Séville, Valence, Bilbao, Malaga, Saragosse, Grenade, Saint-Jacques-de-Compostelle, Cordoue
+FI: Turku, Rovaniemi
+FR: Marseille, Lyon, Toulouse, Nice, Bordeaux, Lille, Strasbourg, Nantes
+GB: Manchester, Liverpool, Birmingham, Édimbourg, Glasgow, Belfast, Cardiff, Newcastle=Newcastle upon Tyne
+GE: Batoumi=Batumi
+GH: Kumasi
+GR: Thessalonique, Patras, Héraklion
+HR: Split, Dubrovnik
+HU: Debrecen, Szeged
+ID: Surabaya, Bandung, Medan, Denpasar, Makassar, Yogyakarta
+IE: Cork, Galway
+IL: Tel Aviv, Haïfa
+IN: Bombay (Mumbai)=Mumbai, Calcutta, Bangalore, Madras (Chennai)=Chennai, Hyderabad, Bénarès, Jaipur, Agra, Pondichéry, Ahmedabad
+IQ: Mossoul, Bassorah, Erbil
+IR: Ispahan, Chiraz, Tabriz, Machhad=Mashhad
+IS: Akureyri
+IT: Milan, Naples, Turin, Venise, Florence, Palerme, Gênes, Bologne, Bari, Cagliari
+JM: Montego Bay
+JO: Aqaba
+JP: Osaka, Kyoto, Hiroshima, Nagasaki, Sapporo, Nagoya, Fukuoka, Sendai
+KE: Mombasa
+KG: Och=Osh
+KH: Siem Reap, Sihanoukville
+KP: Hamhung
+KR: Busan, Daegu, Gwangju
+KZ: Almaty, Karaganda
+LA: Luang Prabang
+LB: Tripoli
+LK: Kandy
+LT: Kaunas, Klaipeda
+LV: Daugavpils
+LY: Benghazi, Syrte
+MA: Casablanca, Marrakech, Fès, Tanger, Agadir
+MG: Toamasina, Antsirabe
+ML: Tombouctou, Gao
+MM: Rangoun, Mandalay
+MR: Nouadhibou
+MX: Guadalajara, Monterrey, Tijuana, Acapulco, Cancún, Puebla, Mérida, Ciudad Juárez
+MW: Blantyre
+MY: Malacca, Penang (George Town)=George Town, Kota Kinabalu
+MZ: Beira
+NE: Agadez, Zinder
+NG: Lagos, Kano, Ibadan, Port Harcourt
+NL: Rotterdam, Maastricht, Groningue, Eindhoven
+NO: Bergen, Trondheim, Tromsø
+NP: Pokhara
+NZ: Auckland, Christchurch, Dunedin
+PE: Cuzco, Arequipa, Trujillo
+PH: Cebu, Davao, Zamboanga
+PK: Karachi, Lahore, Peshawar, Quetta, Faisalabad
+PL: Cracovie, Gdansk, Wroclaw, Lodz, Poznan
+PT: Porto, Faro, Coimbra
+RO: Cluj-Napoca, Constanta, Timisoara, Iasi
+RS: Novi Sad, Nis
+RU: Saint-Pétersbourg, Vladivostok, Novossibirsk, Iekaterinbourg=Yekaterinburg, Kazan, Volgograd, Mourmansk, Irkoutsk, Sotchi, Kaliningrad, Iakoutsk
+SA: Djeddah, La Mecque, Médine
+SD: Port-Soudan
+SE: Göteborg, Malmö, Uppsala, Kiruna
+SK: Košice=Košice
+SN: Saint-Louis, Ziguinchor
+SO: Hargeisa=Hargeysa
+SY: Alep, Homs, Palmyre=Tadmur
+TD: Abéché, Moundou
+TH: Chiang Mai, Phuket
+TN: Sfax, Sousse
+TR: Istanbul, Izmir, Antalya, Bursa, Adana, Trébizonde, Gaziantep
+TZ: Dar es Salaam, Zanzibar, Arusha
+UA: Odessa, Kharkiv, Lviv, Donetsk, Dnipro
+US: New York, Los Angeles, Chicago, San Francisco, Boston, Miami, Houston, Las Vegas, Seattle, La Nouvelle-Orléans, Dallas, Détroit, Philadelphie, Denver, Atlanta, Phoenix, Honolulu, Anchorage, Salt Lake City, Memphis
+UZ: Samarcande, Boukhara
+VE: Maracaibo, Ciudad Guayana
+VN: Hô-Chi-Minh-Ville=Ho Chi Minh City, Da Nang, Haïphong, Hué
+YE: Aden
+ZA: Le Cap, Johannesbourg, Durban, Port Elizabeth, Bloemfontein
+ZM: Livingstone, Kitwe
+ZW: Bulawayo

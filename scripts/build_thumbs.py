@@ -288,7 +288,7 @@ def build_monuments():
     print(f"monument : {len(mons)} miniatures")
 
 PARIS_WINDOW = (2.21, 2.48, 48.80, 48.91)
-US_WINDOW = (-125, -66.5, 24, 49.5)
+US_WINDOW = (-131.5, -66.5, 19.8, 49.5)  # encarts compris
 
 def build_arr():
     paris = json.load(open(os.path.join(DATA, "france", "paris.geojson"), encoding="utf-8"))

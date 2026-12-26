@@ -3,7 +3,7 @@
     "iso2": "AF",
     "iso3": "AFG",
     "name": "Afghanistan",
-    "capital": "Kabul",
+    "capital": "Kaboul",
     "region": "Asie",
     "subregion": "Southern Asia",
     "borders": [
@@ -88,7 +88,7 @@
     "iso2": "AD",
     "iso3": "AND",
     "name": "Andorre",
-    "capital": "Andorra la Vella",
+    "capital": "Andorre-la-Vieille",
     "region": "Europe",
     "subregion": "Southern Europe",
     "borders": [
@@ -125,7 +125,7 @@
   {
     "iso2": "SA",
     "iso3": "SAU",
-    "name": "Arabie Saoudite",
+    "name": "Arabie saoudite",
     "capital": "Riyad",
     "region": "Asie",
     "subregion": "Western Asia",
@@ -240,7 +240,7 @@
     "iso2": "BD",
     "iso3": "BGD",
     "name": "Bangladesh",
-    "capital": "Dhaka",
+    "capital": "Dacca",
     "region": "Asie",
     "subregion": "Southern Asia",
     "borders": [
@@ -291,7 +291,7 @@
     "iso2": "BT",
     "iso3": "BTN",
     "name": "Bhoutan",
-    "capital": "Thimphu",
+    "capital": "Thimphou",
     "region": "Asie",
     "subregion": "Southern Asia",
     "borders": [
@@ -393,7 +393,7 @@
     "iso2": "BR",
     "iso3": "BRA",
     "name": "Brésil",
-    "capital": "Brasília",
+    "capital": "Brasilia",
     "region": "Amériques",
     "subregion": "South America",
     "borders": [
@@ -515,6 +515,16 @@
     "area": 9984670
   },
   {
+    "iso2": "CV",
+    "iso3": "CPV",
+    "name": "Cap-Vert",
+    "capital": "Praia",
+    "region": "Afrique",
+    "subregion": "Western Africa",
+    "borders": [],
+    "area": 4033
+  },
+  {
     "iso2": "CL",
     "iso3": "CHL",
     "name": "Chili",
@@ -567,7 +577,7 @@
     "iso2": "VA",
     "iso3": "VAT",
     "name": "Cité du Vatican",
-    "capital": "Vatican City",
+    "capital": "Cité du Vatican",
     "region": "Europe",
     "subregion": "Southern Europe",
     "borders": [
@@ -579,7 +589,7 @@
     "iso2": "CO",
     "iso3": "COL",
     "name": "Colombie",
-    "capital": "Bogotá",
+    "capital": "Bogota",
     "region": "Amériques",
     "subregion": "South America",
     "borders": [
@@ -786,7 +796,7 @@
     "iso2": "SZ",
     "iso3": "SWZ",
     "name": "Eswatini",
-    "capital": "Lobamba",
+    "capital": "Mbabane",
     "region": "Afrique",
     "subregion": "Southern Africa",
     "borders": [
@@ -882,7 +892,7 @@
     "iso2": "GD",
     "iso3": "GRD",
     "name": "Grenade",
-    "capital": "St. George's",
+    "capital": "Saint-Georges",
     "region": "Amériques",
     "subregion": "Caribbean",
     "borders": [],
@@ -907,7 +917,7 @@
     "iso2": "GT",
     "iso3": "GTM",
     "name": "Guatemala",
-    "capital": "Guatemala City",
+    "capital": "Guatemala",
     "region": "Amériques",
     "subregion": "Central America",
     "borders": [
@@ -939,7 +949,7 @@
     "iso2": "GQ",
     "iso3": "GNQ",
     "name": "Guinée équatoriale",
-    "capital": "Malabo",
+    "capital": "Ciudad de la Paz",
     "region": "Afrique",
     "subregion": "Middle Africa",
     "borders": [
@@ -1126,7 +1136,7 @@
     "iso2": "IL",
     "iso3": "ISR",
     "name": "Israël",
-    "capital": "Jerusalem",
+    "capital": "Jérusalem",
     "region": "Asie",
     "subregion": "Western Asia",
     "borders": [
@@ -1225,7 +1235,7 @@
     "iso2": "KG",
     "iso3": "KGZ",
     "name": "Kirghizistan",
-    "capital": "Bishkek",
+    "capital": "Bichkek",
     "region": "Asie",
     "subregion": "Central Asia",
     "borders": [
@@ -1240,7 +1250,7 @@
     "iso2": "KI",
     "iso3": "KIR",
     "name": "Kiribati",
-    "capital": "South Tarawa",
+    "capital": "Tarawa-Sud",
     "region": "Océanie",
     "subregion": "Micronesia",
     "borders": [],
@@ -1559,7 +1569,7 @@
     "iso2": "MN",
     "iso3": "MNG",
     "name": "Mongolie",
-    "capital": "Ulan Bator",
+    "capital": "Oulan-Bator",
     "region": "Asie",
     "subregion": "Eastern Asia",
     "borders": [
@@ -1699,7 +1709,7 @@
     "iso2": "NP",
     "iso3": "NPL",
     "name": "Népal",
-    "capital": "Kathmandu",
+    "capital": "Katmandou",
     "region": "Asie",
     "subregion": "Southern Asia",
     "borders": [
@@ -1712,7 +1722,7 @@
     "iso2": "OM",
     "iso3": "OMN",
     "name": "Oman",
-    "capital": "Muscat",
+    "capital": "Mascate",
     "region": "Asie",
     "subregion": "Western Asia",
     "borders": [
@@ -1742,7 +1752,7 @@
     "iso2": "UZ",
     "iso3": "UZB",
     "name": "Ouzbékistan",
-    "capital": "Tashkent",
+    "capital": "Tachkent",
     "region": "Asie",
     "subregion": "Central Asia",
     "borders": [
@@ -1772,7 +1782,7 @@
   {
     "iso2": "PW",
     "iso3": "PLW",
-    "name": "Palaos (Palau)",
+    "name": "Palaos",
     "capital": "Ngerulmud",
     "region": "Océanie",
     "subregion": "Micronesia",
@@ -1783,7 +1793,7 @@
     "iso2": "PA",
     "iso3": "PAN",
     "name": "Panama",
-    "capital": "Panama City",
+    "capital": "Panama",
     "region": "Amériques",
     "subregion": "Central America",
     "borders": [
@@ -1808,7 +1818,7 @@
     "iso2": "PY",
     "iso3": "PRY",
     "name": "Paraguay",
-    "capital": "Asunción",
+    "capital": "Asuncion",
     "region": "Amériques",
     "subregion": "South America",
     "borders": [
@@ -1835,7 +1845,7 @@
     "iso2": "PH",
     "iso3": "PHL",
     "name": "Philippines",
-    "capital": "Manila",
+    "capital": "Manille",
     "region": "Asie",
     "subregion": "South-Eastern Asia",
     "borders": [],
@@ -1988,7 +1998,7 @@
     "iso2": "DO",
     "iso3": "DOM",
     "name": "République dominicaine",
-    "capital": "Santo Domingo",
+    "capital": "Saint-Domingue",
     "region": "Amériques",
     "subregion": "Caribbean",
     "borders": [
@@ -2010,7 +2020,7 @@
     "iso2": "SM",
     "iso3": "SMR",
     "name": "Saint-Marin",
-    "capital": "City of San Marino",
+    "capital": "Saint-Marin",
     "region": "Europe",
     "subregion": "Southern Europe",
     "borders": [
@@ -2147,7 +2157,7 @@
     "iso2": "SO",
     "iso3": "SOM",
     "name": "Somalie",
-    "capital": "Mogadishu",
+    "capital": "Mogadiscio",
     "region": "Afrique",
     "subregion": "Eastern Africa",
     "borders": [
@@ -2179,7 +2189,7 @@
     "iso2": "SS",
     "iso3": "SSD",
     "name": "Soudan du Sud",
-    "capital": "Juba",
+    "capital": "Djouba",
     "region": "Afrique",
     "subregion": "Middle Africa",
     "borders": [
@@ -2199,9 +2209,7 @@
     "capital": "Colombo",
     "region": "Asie",
     "subregion": "Southern Asia",
-    "borders": [
-      "IND"
-    ],
+    "borders": [],
     "area": 65610
   },
   {
@@ -2292,7 +2300,7 @@
     "iso2": "TJ",
     "iso3": "TJK",
     "name": "Tadjikistan",
-    "capital": "Dushanbe",
+    "capital": "Douchanbé",
     "region": "Asie",
     "subregion": "Central Asia",
     "borders": [
@@ -2409,7 +2417,7 @@
     "iso2": "TT",
     "iso3": "TTO",
     "name": "Trinité-et-Tobago",
-    "capital": "Port of Spain",
+    "capital": "Port-d'Espagne",
     "region": "Amériques",
     "subregion": "Caribbean",
     "borders": [],
@@ -2432,7 +2440,7 @@
     "iso2": "TM",
     "iso3": "TKM",
     "name": "Turkménistan",
-    "capital": "Ashgabat",
+    "capital": "Achgabat",
     "region": "Asie",
     "subregion": "Central Asia",
     "borders": [
@@ -2507,7 +2515,7 @@
     "iso2": "VU",
     "iso3": "VUT",
     "name": "Vanuatu",
-    "capital": "Port Vila",
+    "capital": "Port-Vila",
     "region": "Océanie",
     "subregion": "Melanesia",
     "borders": [],
@@ -2545,7 +2553,7 @@
     "iso2": "YE",
     "iso3": "YEM",
     "name": "Yémen",
-    "capital": "Sana'a",
+    "capital": "Sanaa",
     "region": "Asie",
     "subregion": "Western Asia",
     "borders": [
@@ -2606,7 +2614,7 @@
     "iso2": "AE",
     "iso3": "ARE",
     "name": "Émirats arabes unis",
-    "capital": "Abu Dhabi",
+    "capital": "Abou Dabi",
     "region": "Asie",
     "subregion": "Western Asia",
     "borders": [
@@ -2646,7 +2654,7 @@
     "iso2": "US",
     "iso3": "USA",
     "name": "États-Unis",
-    "capital": "Washington D.C.",
+    "capital": "Washington",
     "region": "Amériques",
     "subregion": "North America",
     "borders": [
@@ -2676,7 +2684,7 @@
     "iso2": "MU",
     "iso3": "MUS",
     "name": "Île Maurice",
-    "capital": "Port Louis",
+    "capital": "Port-Louis",
     "region": "Afrique",
     "subregion": "Eastern Africa",
     "borders": [],
@@ -2701,15 +2709,5 @@
     "subregion": "Melanesia",
     "borders": [],
     "area": 28896
-  },
-  {
-    "iso2": "CV",
-    "iso3": "CPV",
-    "name": "Îles du Cap-Vert",
-    "capital": "Praia",
-    "region": "Afrique",
-    "subregion": "Western Africa",
-    "borders": [],
-    "area": 4033
   }
 ]

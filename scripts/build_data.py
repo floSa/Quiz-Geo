@@ -66,6 +66,46 @@ CAPITAL_FR = {
     "Khartoum": "Khartoum",
     "Tripoli": "Tripoli",
     "Singapore": "Singapour",
+    "Abu Dhabi": "Abou Dabi",
+    "Andorra la Vella": "Andorre-la-Vieille",
+    "Ashgabat": "Achgabat",
+    "Asunción": "Asuncion",
+    "Bishkek": "Bichkek",
+    "Bogotá": "Bogota",
+    "Brasília": "Brasilia",
+    "City of San Marino": "Saint-Marin",
+    "Dhaka": "Dacca",
+    "Dushanbe": "Douchanbé",
+    "Guatemala City": "Guatemala",
+    "Jerusalem": "Jérusalem",
+    "Juba": "Djouba",
+    "Kabul": "Kaboul",
+    "Kathmandu": "Katmandou",
+    "Lobamba": "Mbabane",
+    "Malabo": "Ciudad de la Paz",
+    "Manila": "Manille",
+    "Mogadishu": "Mogadiscio",
+    "Muscat": "Mascate",
+    "Panama City": "Panama",
+    "Port Louis": "Port-Louis",
+    "Port Vila": "Port-Vila",
+    "Port of Spain": "Port-d'Espagne",
+    "Sana'a": "Sanaa",
+    "Santo Domingo": "Saint-Domingue",
+    "South Tarawa": "Tarawa-Sud",
+    "St. George's": "Saint-Georges",
+    "Tashkent": "Tachkent",
+    "Thimphu": "Thimphou",
+    "Ulan Bator": "Oulan-Bator",
+    "Vatican City": "Cité du Vatican",
+    "Washington D.C.": "Washington",
+}
+
+# Noms de pays corrigés (la source écrit « Arabie Saoudite », « Palaos (Palau) »…).
+NAME_FR = {
+    "Arabie Saoudite": "Arabie saoudite",
+    "Palaos (Palau)": "Palaos",
+    "Îles du Cap-Vert": "Cap-Vert",
 }
 
 
@@ -81,6 +121,7 @@ def main():
         capital = caps[0] if caps else ""
         capital = CAPITAL_FR.get(capital, capital)
         name = c["translations"].get("fra", {}).get("common") or c["name"]["common"]
+        name = NAME_FR.get(name, name)
         out.append(
             {
                 "iso2": c["cca2"],
@@ -98,6 +139,8 @@ def main():
     kept = {c["iso3"] for c in out}
     for c in out:
         c["borders"] = [b for b in c["borders"] if b in kept]
+        if c["iso3"] == "LKA":
+            c["borders"] = []  # une île : la source lui donne l'Inde pour voisine
 
     # Invariant : les QCM de capitales affichent la capitale comme libellé et
     # corrigent sur le pays → deux pays de même capitale donneraient deux choix
